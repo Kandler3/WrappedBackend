@@ -49,7 +49,7 @@ export class GetTopGenresTimelineUseCase {
             longTermMap.get(genre) || 0, // long_term
             mediumTermMap.get(genre) || 0, // medium_term
             shortTermMap.get(genre) || 0, // short_term
-          ],
+          ] as [number, number, number],
         };
       });
 
