@@ -1,5 +1,6 @@
 import { getTopArtistsUseCase } from "./getTopArtists";
 import { TopGenresResponse } from "../types";
+import { mockTopGenresResponse, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения топ-жанров пользователя
@@ -19,6 +20,10 @@ export class GetTopGenresUseCase {
     limit: number = 50
   ): Promise<TopGenresResponse> {
     try {
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        return mockTopGenresResponse[timeRange];
+      }
       // Получаем всех топ-исполнителей (максимально возможное количество)
       // Используем максимальный лимит для более точной статистики
       const topArtists = await getTopArtistsUseCase.execute(

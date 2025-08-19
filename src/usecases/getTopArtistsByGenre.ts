@@ -1,5 +1,6 @@
 import { getTopArtistsUseCase } from "./getTopArtists";
 import { TopArtistsResponse } from "../types";
+import { mockTopArtistsByGenre, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения топ-исполнителей пользователя по конкретному жанру
@@ -28,6 +29,44 @@ export class GetTopArtistsByGenreUseCase {
 
       if (!normalizedGenre) {
         throw new Error("Genre parameter cannot be empty");
+      }
+
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        const genreMockData = mockTopArtistsByGenre[normalizedGenre];
+        if (genreMockData && genreMockData[timeRange]) {
+          const mockResponse = genreMockData[timeRange];
+          // Применяем пагинацию к мок данным
+          const startIndex = offset;
+          const endIndex = Math.min(
+            offset + limit,
+            mockResponse.artists.length
+          );
+          const artists = mockResponse.artists.slice(startIndex, endIndex);
+
+          return {
+            ...mockResponse,
+            artists,
+            limit,
+            offset,
+            filter: {
+              genre: genre, // Возвращаем оригинальный жанр, не нормализованный
+              totalProcessed: mockResponse.filter.totalProcessed,
+            },
+          };
+        }
+        // Если данных для этого жанра нет, возвращаем пустой ответ
+        return {
+          artists: [],
+          total: 0,
+          limit,
+          offset,
+          timeRange,
+          filter: {
+            genre: genre,
+            totalProcessed: 10,
+          },
+        };
       }
 
       const filteredArtists: any[] = [];

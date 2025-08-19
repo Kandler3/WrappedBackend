@@ -12,6 +12,13 @@ import {
   SpotifyApiRequestError,
   TokenExpiredError,
 } from "../types";
+import {
+  mockTopTracks,
+  mockTopArtists,
+  mockArtistsInfo,
+  mockTopArtistsByGenre,
+  isMockToken,
+} from "../data/mockData";
 
 /**
  * Сервис для работы с Spotify Web API
@@ -152,6 +159,32 @@ class SpotifyService {
     limit: number = 10,
     offset: number = 0
   ): Promise<SpotifyTopItemsResponse<SpotifyTrack>> {
+    // Проверяем, является ли это мок-токеном
+    if (isMockToken(accessToken)) {
+      // Возвращаем мок данные с учетом пагинации
+      const startIndex = offset;
+      const endIndex = Math.min(offset + limit, mockTopTracks.items.length);
+      const tracks = mockTopTracks.items.slice(startIndex, endIndex);
+
+      return {
+        ...mockTopTracks,
+        items: tracks,
+        limit,
+        offset,
+        next:
+          endIndex < mockTopTracks.items.length
+            ? `https://api.spotify.com/v1/me/top/tracks?offset=${endIndex}&limit=${limit}`
+            : null,
+        previous:
+          offset > 0
+            ? `https://api.spotify.com/v1/me/top/tracks?offset=${Math.max(
+                0,
+                offset - limit
+              )}&limit=${limit}`
+            : null,
+      };
+    }
+
     try {
       const params = new URLSearchParams({
         time_range: timeRange,
@@ -190,6 +223,32 @@ class SpotifyService {
     limit: number = 10,
     offset: number = 0
   ): Promise<SpotifyTopItemsResponse<SpotifyArtist>> {
+    // Проверяем, является ли это мок-токеном
+    if (isMockToken(accessToken)) {
+      // Возвращаем мок данные с учетом пагинации
+      const startIndex = offset;
+      const endIndex = Math.min(offset + limit, mockTopArtists.items.length);
+      const artists = mockTopArtists.items.slice(startIndex, endIndex);
+
+      return {
+        ...mockTopArtists,
+        items: artists,
+        limit,
+        offset,
+        next:
+          endIndex < mockTopArtists.items.length
+            ? `https://api.spotify.com/v1/me/top/artists?offset=${endIndex}&limit=${limit}`
+            : null,
+        previous:
+          offset > 0
+            ? `https://api.spotify.com/v1/me/top/artists?offset=${Math.max(
+                0,
+                offset - limit
+              )}&limit=${limit}`
+            : null,
+      };
+    }
+
     try {
       const params = new URLSearchParams({
         time_range: timeRange,
@@ -224,6 +283,19 @@ class SpotifyService {
     accessToken: string,
     artistId: string
   ): Promise<SpotifyArtist> {
+    // Проверяем, является ли это мок-токеном
+    if (isMockToken(accessToken)) {
+      const mockArtist = mockArtistsInfo[artistId];
+      if (mockArtist) {
+        return mockArtist;
+      }
+      // Если исполнитель не найден в моках, возвращаем ошибку
+      throw new SpotifyApiRequestError(
+        `Artist with id ${artistId} not found in mock data`,
+        404
+      );
+    }
+
     try {
       const response: AxiosResponse<SpotifyArtist> = await axios.get(
         `${this.apiBaseUrl}/artists/${artistId}`,

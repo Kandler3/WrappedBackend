@@ -22,6 +22,7 @@ export class GetTopArtistsUseCase {
   ): Promise<TopArtistsResponse> {
     try {
       // Получаем топ-исполнителей от Spotify API используя переданный токен
+      // Если это мок-токен, сервис автоматически вернет мок данные
       const spotifyResponse = await spotifyService.getUserTopArtists(
         spotifyToken,
         timeRange,

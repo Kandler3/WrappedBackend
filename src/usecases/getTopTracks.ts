@@ -22,6 +22,7 @@ export class GetTopTracksUseCase {
   ): Promise<TopTracksResponse> {
     try {
       // Получаем топ-треки от Spotify API используя переданный токен
+      // Если это мок-токен, сервис автоматически вернет мок данные
       const spotifyResponse = await spotifyService.getUserTopTracks(
         spotifyToken,
         timeRange,

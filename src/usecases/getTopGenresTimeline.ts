@@ -1,5 +1,6 @@
 import { getTopGenresUseCase } from "./getTopGenres";
 import { TopGenresTimelineResponse } from "../types";
+import { mockTopGenresTimelineResponse, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения временной шкалы топ-жанров пользователя
@@ -18,6 +19,10 @@ export class GetTopGenresTimelineUseCase {
     limit: number = 50
   ): Promise<TopGenresTimelineResponse> {
     try {
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        return mockTopGenresTimelineResponse;
+      }
       // Получаем топ-жанры для всех временных периодов параллельно
       const [longTermGenres, mediumTermGenres, shortTermGenres] =
         await Promise.all([

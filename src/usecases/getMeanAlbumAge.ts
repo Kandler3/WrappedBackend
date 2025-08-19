@@ -1,6 +1,7 @@
 import { spotifyService } from "../services/spotifyService";
 import { getAlbumInfoUseCase } from "./getAlbumInfo";
 import { MeanAlbumAgeResponse } from "../types";
+import { mockMeanAlbumAgeResponse, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения среднего возраста альбомов из топ-треков пользователя
@@ -18,6 +19,10 @@ export class GetMeanAlbumAgeUseCase {
     timeRange: "short_term" | "medium_term" | "long_term" = "short_term"
   ): Promise<MeanAlbumAgeResponse> {
     try {
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        return mockMeanAlbumAgeResponse[timeRange];
+      }
       // Получаем топ-50 треков пользователя
       const topTracksResponse = await spotifyService.getUserTopTracks(
         spotifyToken,

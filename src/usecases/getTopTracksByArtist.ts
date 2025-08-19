@@ -1,5 +1,6 @@
 import { getTopTracksUseCase } from "./getTopTracks";
 import { TopTracksResponse } from "../types";
+import { mockTopTracksByArtist, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения топ-треков конкретного исполнителя
@@ -23,6 +24,32 @@ export class GetTopTracksByArtistUseCase {
     offset: number = 0
   ): Promise<TopTracksResponse> {
     try {
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        const artistMockData = mockTopTracksByArtist[artistId];
+        if (artistMockData && artistMockData[timeRange]) {
+          const mockResponse = artistMockData[timeRange];
+          // Применяем пагинацию к мок данным
+          const startIndex = offset;
+          const endIndex = Math.min(offset + limit, mockResponse.tracks.length);
+          const tracks = mockResponse.tracks.slice(startIndex, endIndex);
+
+          return {
+            ...mockResponse,
+            tracks,
+            limit,
+            offset,
+          };
+        }
+        // Если данных для этого исполнителя нет, возвращаем пустой ответ
+        return {
+          tracks: [],
+          total: 0,
+          limit,
+          offset,
+          timeRange,
+        };
+      }
       const artistTracks: TopTracksResponse["tracks"] = [];
       let currentOffset = 0;
       let totalProcessed = 0;

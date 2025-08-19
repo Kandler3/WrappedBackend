@@ -1,5 +1,6 @@
 import { getTopTracksUseCase } from "./getTopTracks";
 import { MeanTrackDurationResponse } from "../types";
+import { mockMeanTrackDurationResponse, isMockToken } from "../data/mockData";
 
 /**
  * Use-case для получения средней продолжительности топ-треков пользователя
@@ -17,6 +18,10 @@ export class GetMeanTrackDurationUseCase {
     timeRange: "short_term" | "medium_term" | "long_term" = "short_term"
   ): Promise<MeanTrackDurationResponse> {
     try {
+      // Проверяем, является ли это мок-токеном
+      if (isMockToken(spotifyToken)) {
+        return mockMeanTrackDurationResponse[timeRange];
+      }
       // Получаем топ 50 треков используя существующий юзкейс
       const topTracksResponse = await getTopTracksUseCase.execute(
         spotifyToken,
