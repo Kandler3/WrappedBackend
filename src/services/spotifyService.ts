@@ -16,7 +16,6 @@ import {
   mockTopTracks,
   mockTopArtists,
   mockArtistsInfo,
-  mockTopArtistsByGenre,
   isMockToken,
 } from "../data/mockData";
 
